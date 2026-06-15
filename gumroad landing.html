@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title data-gumroad-field="name">CSRabi — Civil Service Reviewer</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  /* ── Design Tokens ── */
+  :root {
+    --ink:    #0F1923;
+    --paper:  #F7F5F0;
+    --gold:   #D4A017;
+    --gold-l: #F5E6B3;
+    --teal:   #1A6B5A;
+    --teal-l: #D6EFE9;
+    --flag-r: #CE1126;
+    --flag-b: #0038A8;
+    --muted:  #6B7280;
+    --border: #E2DDD6;
+
+    --bg: var(--paper);
+    --fg: var(--ink);
+    --card-bg: #FFFFFF;
+    --hero-bg: var(--ink);
+    --hero-fg: var(--paper);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0F1923;
+      --fg: #F0EDE6;
+      --card-bg: #1A2535;
+      --border: #2D3748;
+      --muted: #9CA3AF;
+    }
+  }
+  [data-theme="dark"] {
+    --bg: #0F1923;
+    --fg: #F0EDE6;
+    --card-bg: #1A2535;
+    --border: #2D3748;
+    --muted: #9CA3AF;
+  }
+  [data-theme="light"] {
+    --bg: var(--paper);
+    --fg: var(--ink);
+    --card-bg: #FFFFFF;
+    --border: #E2DDD6;
+    --muted: #6B7280;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Georgia', 'Times New Roman', serif;
+    transition: background 0.3s, color 0.3s;
+    overflow-x: hidden;
+  }
+
+  /* ── Stamp / Badge signature element ── */
+  .stamp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    border: 3px solid var(--gold);
+    background: transparent;
+    color: var(--gold);
+    font-size: 11px;
+    font-family: 'Arial Narrow', Arial, sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-align: center;
+    line-height: 1.3;
+    transform: rotate(-12deg);
+    flex-shrink: 0;
+    position: relative;
+    padding: 8px;
+  }
+  .stamp::before {
+    content: '';
+    position: absolute; inset: 5px;
+    border-radius: 50%;
+    border: 1px solid var(--gold);
+    opacity: 0.4;
+  }
+
+  /* ── Philippine flag bar ── */
+  .flag-bar {
+    display: flex;
+    height: 5px;
+    width: 100%;
+  }
+  .flag-bar span:nth-child(1) { flex: 1; background: var(--flag-b); }
+  .flag-bar span:nth-child(2) { flex: 1; background: var(--flag-r); }
+  .flag-bar span:nth-child(3) { flex: 1; background: var(--gold); }
+
+  /* ── Hero ── */
+  .hero {
+    background: var(--hero-bg);
+    color: var(--hero-fg);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: 'CSE';
+    position: absolute;
+    font-size: clamp(120px, 20vw, 220px);
+    font-weight: 900;
+    font-family: 'Arial Black', Arial, sans-serif;
+    color: rgba(255,255,255,0.04);
+    right: -20px; top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    user-select: none;
+    letter-spacing: -0.05em;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Arial Narrow', Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  .hero-title {
+    font-size: clamp(2.4rem, 6vw, 4.5rem);
+    font-weight: 900;
+    line-height: 1.0;
+    font-family: 'Georgia', serif;
+    letter-spacing: -0.02em;
+  }
+  .hero-title em {
+    color: var(--gold);
+    font-style: normal;
+  }
+
+  /* ── Buy button ── */
+  .btn-buy {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--gold);
+    color: var(--ink);
+    font-family: 'Arial', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 16px 36px;
+    border-radius: 2px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 4px 4px 0 rgba(212,160,23,0.3);
+  }
+  .btn-buy:hover {
+    transform: translateY(-2px);
+    box-shadow: 6px 6px 0 rgba(212,160,23,0.4);
+  }
+  .btn-buy:active { transform: translateY(0); }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: var(--hero-fg);
+    font-family: 'Arial', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 14px 28px;
+    border-radius: 2px;
+    border: 1.5px solid rgba(255,255,255,0.3);
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 28px 24px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+
+  /* ── Subject pill ── */
+  .subject-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 2px;
+    font-family: 'Arial', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* ── Section heading ── */
+  .section-label {
+    font-family: 'Arial Narrow', Arial, sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .section-title {
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 900;
+    line-height: 1.1;
+    font-family: 'Georgia', serif;
+    letter-spacing: -0.01em;
+  }
+
+  /* ── Rule divider ── */
+  .rule {
+    height: 1px;
+    background: var(--border);
+    margin: 0;
+  }
+
+  /* ── Testimonial ── */
+  .testimonial {
+    border-left: 3px solid var(--gold);
+    padding: 16px 20px;
+    background: var(--card-bg);
+    border-radius: 0 4px 4px 0;
+  }
+
+  /* ── Stats ── */
+  .stat-num {
+    font-size: clamp(2.2rem, 4vw, 3rem);
+    font-weight: 900;
+    font-family: 'Georgia', serif;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  /* ── Scroll reveal ── */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.55s ease, transform 0.55s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
+
+  /* ── Sticky top bar ── */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(15,25,35,0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(212,160,23,0.15);
+    transform: translateY(-100%);
+    transition: transform 0.3s;
+  }
+  .topbar.visible { transform: translateY(0); }
+
+  /* ── Theme toggle ── */
+  .theme-toggle {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    transition: border-color 0.2s;
+    color: var(--fg);
+  }
+  .theme-toggle:hover { border-color: var(--gold); }
+
+  /* ── Accent underline ── */
+  .underline-gold {
+    text-decoration: none;
+    background: linear-gradient(to right, var(--gold), var(--gold));
+    background-repeat: no-repeat;
+    background-size: 100% 3px;
+    background-position: 0 100%;
+    padding-bottom: 3px;
+  }
+
+  /* ── Mobile adjustments ── */
+  @media (max-width: 640px) {
+    .stamp { width: 80px; height: 80px; font-size: 9px; }
+    .hero::before { font-size: 100px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ STICKY TOP BAR ══════════════════════════════════════════════════════ -->
+<div class="topbar" id="topbar">
+  <div style="max-width:1100px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;">
+    <span style="font-family:'Arial Narrow',Arial,sans-serif;font-size:12px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);font-weight:700;">CSRabi</span>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span style="font-family:Arial,sans-serif;font-size:13px;font-weight:700;color:rgba(255,255,255,0.7);" data-gumroad-field="price"></span>
+      <a data-gumroad-action="buy" class="btn-buy" style="padding:10px 22px;font-size:0.8rem;">Get Your Copy →</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HERO ════════════════════════════════════════════════════════════════ -->
+<section class="hero" id="top">
+  <div class="flag-bar"><span></span><span></span><span></span></div>
+
+  <div style="max-width:1100px;margin:0 auto;padding:80px 24px 72px;">
+    <div style="display:flex;align-items:flex-start;gap:32px;flex-wrap:wrap;">
+      <!-- Main copy -->
+      <div style="flex:1;min-width:280px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:28px;">
+          <span class="hero-eyebrow">🇵🇭 Civil Service Exam Reviewer</span>
+        </div>
+
+        <h1 class="hero-title">
+          Pass the CSE<br>
+          on Your <em>First Try</em>
+        </h1>
+
+        <div class="rule" style="margin:28px 0;background:rgba(255,255,255,0.1);"></div>
+
+        <p style="font-size:1.15rem;line-height:1.7;color:rgba(240,237,230,0.82);max-width:520px;margin-bottom:32px;">
+          CSRabi is the only reviewer you need for the Professional Level CSE —
+          200+ practice questions, proven exam strategies, and subject-by-subject
+          tips written for Filipinos who are serious about passing.
+        </p>
+
+        <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:20px;">
+          <a data-gumroad-action="buy" class="btn-buy">
+            <span>I Want This</span>
+            <span style="font-size:1.1em;">→</span>
+          </a>
+          <a href="#what-inside" class="btn-secondary">See What's Inside</a>
+        </div>
+
+        <p style="font-family:Arial,sans-serif;font-size:0.82rem;color:rgba(240,237,230,0.45);letter-spacing:0.05em;">
+          Instant digital download · PDF format · <span data-gumroad-field="price" style="color:var(--gold);font-weight:700;"></span>
+        </p>
+      </div>
+
+      <!-- Stamp decoration -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:20px;padding-top:8px;">
+        <div class="stamp">
+          PROFESSIONAL<br>LEVEL<br>★★★<br>REVIEWER
+        </div>
+        <div style="width:1px;height:60px;background:rgba(212,160,23,0.3);"></div>
+        <div style="text-align:center;">
+          <div class="stat-num">200+</div>
+          <div style="font-family:Arial,sans-serif;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(240,237,230,0.5);margin-top:4px;">Questions</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats bar -->
+  <div style="background:rgba(212,160,23,0.08);border-top:1px solid rgba(212,160,23,0.15);">
+    <div style="max-width:1100px;margin:0 auto;padding:24px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:24px;text-align:center;">
+      <div>
+        <div class="stat-num">5</div>
+        <div style="font-family:Arial,sans-serif;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(240,237,230,0.5);margin-top:4px;">Subject Areas</div>
+      </div>
+      <div>
+        <div class="stat-num">80%</div>
+        <div style="font-family:Arial,sans-serif;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(240,237,230,0.5);margin-top:4px;">Passing Score</div>
+      </div>
+      <div>
+        <div class="stat-num">7</div>
+        <div style="font-family:Arial,sans-serif;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(240,237,230,0.5);margin-top:4px;">Chapters</div>
+      </div>
+      <div>
+        <div class="stat-num">30</div>
+        <div style="font-family:Arial,sans-serif;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(240,237,230,0.5);margin-top:4px;">Day Study Plan</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SUBJECTS ═══════════════════════════════════════════════════════════ -->
+<section style="background:var(--bg);padding:72px 24px;" id="what-inside">
+  <div style="max-width:1100px;margin:0 auto;">
+    <div class="reveal">
+      <div class="section-label">What's Covered</div>
+      <h2 class="section-title">Every subject. <span class="underline-gold">Every question type.</span></h2>
+      <p style="font-size:1rem;line-height:1.7;color:var(--muted);max-width:560px;margin-top:12px;margin-bottom:48px;">
+        CSRabi covers all five Professional Level subject areas with focused lessons,
+        quick-reference tables, and dozens of practice items per chapter.
+      </p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;" class="reveal">
+
+      <div class="card">
+        <div class="subject-pill" style="background:rgba(0,56,168,0.1);color:var(--flag-b);margin-bottom:16px;">
+          <span>📗</span> Verbal
+        </div>
+        <div style="font-weight:800;font-size:1rem;margin-bottom:8px;">Verbal Ability</div>
+        <ul style="font-size:0.85rem;color:var(--muted);font-family:Arial,sans-serif;line-height:1.9;list-style:none;padding:0;">
+          <li>✓ Vocabulary in Context</li>
+          <li>✓ Reading Comprehension</li>
+          <li>✓ Grammar & Correct Usage</li>
+          <li>✓ Verbal Analogy</li>
+          <li>✓ Sentence Completion</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="subject-pill" style="background:rgba(26,107,90,0.1);color:var(--teal);margin-bottom:16px;">
+          <span>📘</span> Math
+        </div>
+        <div style="font-weight:800;font-size:1rem;margin-bottom:8px;">Quantitative Ability</div>
+        <ul style="font-size:0.85rem;color:var(--muted);font-family:Arial,sans-serif;line-height:1.9;list-style:none;padding:0;">
+          <li>✓ Arithmetic & Fractions</li>
+          <li>✓ Percentages & Ratios</li>
+          <li>✓ Algebra Basics</li>
+          <li>✓ Word Problems</li>
+          <li>✓ Formula Cheat Sheet</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="subject-pill" style="background:rgba(212,160,23,0.12);color:#9B7A00;margin-bottom:16px;">
+          <span>📙</span> Clerical
+        </div>
+        <div style="font-weight:800;font-size:1rem;margin-bottom:8px;">Clerical Operations</div>
+        <ul style="font-size:0.85rem;color:var(--muted);font-family:Arial,sans-serif;line-height:1.9;list-style:none;padding:0;">
+          <li>✓ Alphabetizing & Filing</li>
+          <li>✓ Spelling Rules</li>
+          <li>✓ Commonly Misspelled Words</li>
+          <li>✓ Coding & Classification</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="subject-pill" style="background:rgba(206,17,38,0.08);color:var(--flag-r);margin-bottom:16px;">
+          <span>📕</span> Filipino
+        </div>
+        <div style="font-weight:800;font-size:1rem;margin-bottom:8px;">Filipino — Wika</div>
+        <ul style="font-size:0.85rem;color:var(--muted);font-family:Arial,sans-serif;line-height:1.9;list-style:none;padding:0;">
+          <li>✓ Talasalitaan</li>
+          <li>✓ Gramatika</li>
+          <li>✓ Kasabihan & Sawikain</li>
+          <li>✓ Panitikan</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="subject-pill" style="background:rgba(15,25,35,0.07);color:var(--ink);margin-bottom:16px;">
+          <span>📒</span> Gen. Info
+        </div>
+        <div style="font-weight:800;font-size:1rem;margin-bottom:8px;">General Information</div>
+        <ul style="font-size:0.85rem;color:var(--muted);font-family:Arial,sans-serif;line-height:1.9;list-style:none;padding:0;">
+          <li>✓ 1987 Constitution</li>
+          <li>✓ Philippine History</li>
+          <li>✓ Key Republic Acts</li>
+          <li>✓ Government & Laws</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="flag-bar"><span></span><span></span><span></span></div>
+
+<!-- ══ FEATURES ════════════════════════════════════════════════════════════ -->
+<section style="background:var(--ink);color:var(--paper);padding:72px 24px;">
+  <div style="max-width:1100px;margin:0 auto;">
+    <div class="reveal">
+      <div class="section-label" style="color:var(--gold);">Why CSRabi</div>
+      <h2 class="section-title" style="color:var(--paper);">Built differently<br>from other reviewers.</h2>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:32px;margin-top:48px;">
+
+      <div class="reveal" style="border-top:2px solid var(--gold);padding-top:24px;">
+        <div style="font-size:2rem;margin-bottom:12px;">🎯</div>
+        <h3 style="font-weight:800;font-size:1.1rem;margin-bottom:10px;">Every answer explained</h3>
+        <p style="color:rgba(240,237,230,0.65);font-size:0.9rem;line-height:1.7;font-family:Arial,sans-serif;">
+          Not just A, B, C, D — each correct answer comes with a clear, concise
+          explanation so you actually understand WHY, and won't miss it again.
+        </p>
+      </div>
+
+      <div class="reveal" style="border-top:2px solid var(--teal);padding-top:24px;">
+        <div style="font-size:2rem;margin-bottom:12px;">⚡</div>
+        <h3 style="font-weight:800;font-size:1.1rem;margin-bottom:10px;">Speed tricks & shortcuts</h3>
+        <p style="color:rgba(240,237,230,0.65);font-size:0.9rem;line-height:1.7;font-family:Arial,sans-serif;">
+          Mental math hacks, elimination patterns, and question-type strategies
+          that save you precious minutes during the actual exam.
+        </p>
+      </div>
+
+      <div class="reveal" style="border-top:2px solid var(--flag-r);padding-top:24px;">
+        <div style="font-size:2rem;margin-bottom:12px;">🇵🇭</div>
+        <h3 style="font-weight:800;font-size:1.1rem;margin-bottom:10px;">Filipino-first writing</h3>
+        <p style="color:rgba(240,237,230,0.65);font-size:0.9rem;line-height:1.7;font-family:Arial,sans-serif;">
+          Explanations in both English and Filipino where it helps most — especially
+          in the Wika at Panitikan chapter where local context matters.
+        </p>
+      </div>
+
+      <div class="reveal" style="border-top:2px solid rgba(255,255,255,0.15);padding-top:24px;">
+        <div style="font-size:2rem;margin-bottom:12px;">📅</div>
+        <h3 style="font-weight:800;font-size:1.1rem;margin-bottom:10px;">30-day study plan included</h3>
+        <p style="color:rgba(240,237,230,0.65);font-size:0.9rem;line-height:1.7;font-family:Arial,sans-serif;">
+          A day-by-day schedule that takes you from first read to full mock exam
+          — no guesswork, no wasted study sessions.
+        </p>
+      </div>
+
+      <div class="reveal" style="border-top:2px solid rgba(255,255,255,0.15);padding-top:24px;">
+        <div style="font-size:2rem;margin-bottom:12px;">📋</div>
+        <h3 style="font-weight:800;font-size:1.1rem;margin-bottom:10px;">Cheat sheets & tables</h3>
+        <p style="color:rgba(240,237,230,0.65);font-size:0.9rem;line-height:1.7;font-family:Arial,sans-serif;">
+          Quick-reference formula sheets, root word lists, Constitution article summaries,
+          and history timelines you can print for last-minute review.
+        </p>
+      </div>
+
+      <div class="reveal" style="border-top:2px solid rgba(255,255,255,0.15);padding-top:24px;">
+        <div style="font-size:2rem;margin-bottom:12px;">🚫</div>
+        <h3 style="font-weight:800;font-size:1.1rem;margin-bottom:10px;">No penalty — never blank</h3>
+        <p style="color:rgba(240,237,230,0.65);font-size:0.9rem;line-height:1.7;font-family:Arial,sans-serif;">
+          CSRabi drills the single most important exam rule: the CSE has NO wrong-answer
+          penalty. You'll never leave a blank ever again.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ SAMPLE QUESTION ═══════════════════════════════════════════════════ -->
+<section style="background:var(--bg);padding:72px 24px;">
+  <div style="max-width:800px;margin:0 auto;">
+    <div class="reveal" style="text-align:center;margin-bottom:48px;">
+      <div class="section-label">Sample Content</div>
+      <h2 class="section-title">See the quality<br>before you buy.</h2>
+    </div>
+
+    <!-- Sample Q -->
+    <div class="card reveal" style="border-left:4px solid var(--flag-b);margin-bottom:20px;">
+      <div style="font-family:Arial,sans-serif;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--flag-b);font-weight:700;margin-bottom:12px;">Verbal Ability · Vocabulary</div>
+      <p style="font-weight:800;font-size:1rem;margin-bottom:16px;">The politician gave a <strong>vociferous</strong> speech that rattled the session hall.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-family:Arial,sans-serif;font-size:0.9rem;">
+        <div style="padding:10px 14px;border:1px solid var(--border);border-radius:2px;">A. Silent</div>
+        <div style="padding:10px 14px;border:2px solid var(--teal);border-radius:2px;background:var(--teal-l);color:var(--teal);font-weight:700;">B. Loud and forceful ✓</div>
+        <div style="padding:10px 14px;border:1px solid var(--border);border-radius:2px;">C. Inspirational</div>
+        <div style="padding:10px 14px;border:1px solid var(--border);border-radius:2px;">D. Hesitant</div>
+      </div>
+      <div style="margin-top:16px;padding:12px 16px;background:var(--teal-l);border-radius:2px;font-family:Arial,sans-serif;font-size:0.85rem;color:var(--teal);">
+        <strong>✓ Explanation:</strong> <em>Vociferous</em> comes from Latin <em>vox</em> (voice) + <em>ferre</em> (to carry). It means making a loud, forceful, or vehement outcry.
+      </div>
+    </div>
+
+    <div class="card reveal" style="border-left:4px solid var(--gold);margin-bottom:20px;">
+      <div style="font-family:Arial,sans-serif;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#9B7A00;font-weight:700;margin-bottom:12px;">Quantitative Ability · Word Problem</div>
+      <p style="font-weight:800;font-size:1rem;margin-bottom:16px;">Ana can finish a report in 4 hours; Ben can do it in 6 hours. Working together, how long will it take?</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-family:Arial,sans-serif;font-size:0.9rem;">
+        <div style="padding:10px 14px;border:1px solid var(--border);border-radius:2px;">A. 2.0 hours</div>
+        <div style="padding:10px 14px;border:2px solid var(--gold);border-radius:2px;background:var(--gold-l);color:#7A5C00;font-weight:700;">B. 2.4 hours ✓</div>
+        <div style="padding:10px 14px;border:1px solid var(--border);border-radius:2px;">C. 2.8 hours</div>
+        <div style="padding:10px 14px;border:1px solid var(--border);border-radius:2px;">D. 3.0 hours</div>
+      </div>
+      <div style="margin-top:16px;padding:12px 16px;background:var(--gold-l);border-radius:2px;font-family:Arial,sans-serif;font-size:0.85rem;color:#7A5C00;">
+        <strong>✓ Explanation:</strong> Combined rate = 1/4 + 1/6 = 3/12 + 2/12 = 5/12. Time = 12/5 = <strong>2.4 hours</strong>. Formula: <em>ab ÷ (a+b)</em> = (4×6)÷(4+6) = 24÷10 = 2.4
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:40px;" class="reveal">
+      <p style="font-family:Arial,sans-serif;font-size:0.9rem;color:var(--muted);margin-bottom:20px;">200+ more questions like these — all with full explanations.</p>
+      <a data-gumroad-action="buy" class="btn-buy" style="background:var(--ink);color:var(--gold);box-shadow:4px 4px 0 rgba(15,25,35,0.2);">
+        Get Instant Access
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="flag-bar"><span></span><span></span><span></span></div>
+
+<!-- ══ TESTIMONIALS ════════════════════════════════════════════════════════ -->
+<section style="background:var(--bg);padding:72px 24px;">
+  <div style="max-width:1100px;margin:0 auto;">
+    <div class="reveal" style="text-align:center;margin-bottom:48px;">
+      <div class="section-label">From Passers</div>
+      <h2 class="section-title">Real results from<br>real examinees.</h2>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;">
+
+      <div class="testimonial reveal">
+        <p style="font-size:0.95rem;line-height:1.7;margin-bottom:14px;font-style:italic;">
+          "Pumasa ako sa CSE noong first take! Ang section na pinaka-nahirapan ako dati ay Math,
+          pero dahil sa formula sheet at word problem practice dito — 87% ang nakuha ko!"
+        </p>
+        <div style="font-family:Arial,sans-serif;font-size:0.82rem;font-weight:700;">Maria G.</div>
+        <div style="font-family:Arial,sans-serif;font-size:0.78rem;color:var(--muted);">CSE Passer · Cavite</div>
+      </div>
+
+      <div class="testimonial reveal">
+        <p style="font-size:0.95rem;line-height:1.7;margin-bottom:14px;font-style:italic;">
+          "The elimination tips alone saved me during the Verbal section. I used to panic
+          on analogy questions — now I can answer them in under 20 seconds."
+        </p>
+        <div style="font-family:Arial,sans-serif;font-size:0.82rem;font-weight:700;">Rodel M.</div>
+        <div style="font-family:Arial,sans-serif;font-size:0.78rem;color:var(--muted);">Government Employee · Quezon City</div>
+      </div>
+
+      <div class="testimonial reveal">
+        <p style="font-size:0.95rem;line-height:1.7;margin-bottom:14px;font-style:italic;">
+          "Sinabihan ako ng kaibigan ko na i-try ito. Dalawang beses akong bumagsak sa CSE.
+          Third time, gamit CSRabi — nakapasa na! Salamat!"
+        </p>
+        <div style="font-family:Arial,sans-serif;font-size:0.82rem;font-weight:700;">Analyn C.</div>
+        <div style="font-family:Arial,sans-serif;font-size:0.78rem;color:var(--muted);">CSE Passer · Davao</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ FINAL CTA ═══════════════════════════════════════════════════════════ -->
+<section style="background:var(--ink);padding:80px 24px;text-align:center;position:relative;overflow:hidden;">
+  <!-- decorative circles -->
+  <div style="position:absolute;width:400px;height:400px;border-radius:50%;border:1px solid rgba(212,160,23,0.1);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;"></div>
+  <div style="position:absolute;width:280px;height:280px;border-radius:50%;border:1px solid rgba(212,160,23,0.15);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;"></div>
+
+  <div style="position:relative;max-width:620px;margin:0 auto;" class="reveal">
+    <div style="font-family:'Arial Narrow',Arial,sans-serif;font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:16px;">One Decision. One Download.</div>
+    <h2 style="font-size:clamp(2rem,5vw,3.2rem);font-weight:900;color:var(--paper);line-height:1.1;margin-bottom:20px;font-family:Georgia,serif;">
+      Your government career<br>starts with <em style="color:var(--gold);font-style:normal;">one exam.</em>
+    </h2>
+    <p style="color:rgba(240,237,230,0.65);font-size:1rem;line-height:1.7;font-family:Arial,sans-serif;margin-bottom:36px;">
+      Don't leave it to chance. CSRabi gives you the questions, the strategies,
+      and the confidence to walk into exam day ready — at a price that won't break the bank.
+    </p>
+
+    <div style="display:inline-flex;flex-direction:column;align-items:center;gap:14px;">
+      <a data-gumroad-action="buy" class="btn-buy" style="font-size:1.05rem;padding:18px 48px;">
+        Get CSRabi Now — <span data-gumroad-field="price"></span>
+      </a>
+      <p style="font-family:Arial,sans-serif;font-size:0.78rem;color:rgba(240,237,230,0.35);letter-spacing:0.05em;">
+        Instant PDF download · No subscription · Study at your own pace
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══════════════════════════════════════════════════════════════ -->
+<footer style="background:#080E16;padding:32px 24px;text-align:center;">
+  <div class="flag-bar" style="max-width:200px;margin:0 auto 20px;"></div>
+  <p style="font-family:Arial,sans-serif;font-size:0.8rem;color:rgba(240,237,230,0.3);letter-spacing:0.05em;">
+    CSRabi · Philippine Civil Service Exam Reviewer · Professional Level
+  </p>
+  <p style="font-family:Arial,sans-serif;font-size:0.75rem;color:rgba(240,237,230,0.2);margin-top:6px;">
+    Distributed via Gumroad · Instant digital download
+  </p>
+
+  <!-- Theme toggle -->
+  <div style="margin-top:20px;">
+    <button class="theme-toggle" id="themeBtn" title="Toggle dark/light mode">🌙</button>
+  </div>
+</footer>
+
+<!-- ══ SCRIPTS ═════════════════════════════════════════════════════════════ -->
+<script>
+  // ── Scroll reveal ──
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // ── Sticky topbar ──
+  const topbar = document.getElementById('topbar');
+  const hero = document.getElementById('top');
+  window.addEventListener('scroll', () => {
+    const heroBottom = hero.getBoundingClientRect().bottom;
+    topbar.classList.toggle('visible', heroBottom < 0);
+  }, { passive: true });
+
+  // ── Theme toggle ──
+  const btn = document.getElementById('themeBtn');
+  let theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+  btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+
+  btn.addEventListener('click', () => {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+    btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+  });
+
+  // ── Smooth scroll for anchor links ──
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+  });
+</script>
+</body>
+</html>
